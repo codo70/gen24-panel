@@ -26,14 +26,14 @@ final class Daten {
         return x;
     }
 
-    /** Bezugszaehler in Wh, NaN wenn kein Zaehler da ist. */
-    static double bezug(String json) throws JSONException {
+    /** Zaehlerstaende {Bezug, Einspeisung} in Wh, NaN wenn kein Zaehler am Netzanschluss da ist. */
+    static double[] zaehler(String json) throws JSONException {
         JSONObject d = new JSONObject(json).getJSONObject("Body").getJSONObject("Data");
         for (java.util.Iterator<String> it = d.keys(); it.hasNext();) {
             JSONObject m = d.optJSONObject(it.next());
-            if (m != null && m.optInt("Meter_Location_Current", -1) == 0) return zahl(m, "EnergyReal_WAC_Sum_Consumed");
+            if (m != null && m.optInt("Meter_Location_Current", -1) == 0) return new double[]{zahl(m, "EnergyReal_WAC_Sum_Consumed"), zahl(m, "EnergyReal_WAC_Sum_Produced")};
         }
-        return Double.NaN;
+        return new double[]{Double.NaN, Double.NaN};
     }
 
     static final int GRUEN = 0, GELB = 1, ROT = 2, GRAU = 3;

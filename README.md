@@ -2,7 +2,7 @@
 
 Kleine Android-App für Wandpanels (gebaut für das SONOFF NSPanel Pro 120). Zeigt PV, Verbrauch, Akku und Netz eines Fronius Gen24 direkt über dessen lokale Solar API, ohne Home Assistant und ohne Cloud. Die App liest nur.
 
-**Stand 0.5:** 0.1 läuft auf dem NSPanel Pro 120. Knopf „Einstellungen“, Autostart und Nachtmodus sind dort noch nicht getestet.
+**Stand 0.6:** Läuft auf dem NSPanel Pro 120. Verlauf, Hintergrunddienst und Lastmanagement sind dort noch nicht getestet.
 
 ## Voraussetzungen
 - Solar API am Gen24 eingeschaltet, Smart Meter am Netzanschluss
@@ -13,7 +13,8 @@ App starten und die IP-Adresse des Gen24 eintragen. Später: Knopf „Einstellun
 
 ## Hinweise
 - „Nachts dunkel“ mit einstellbarer Zeit: Antippen macht 30 Sekunden hell. Gegen Einbrennen verschiebt sich das Bild alle 3 Minuten leicht.
-- „PV heute“ zählt nur, solange die App im Vordergrund läuft. „Bezug heute“ kommt vom Zähler, ab dem ersten Ablesen des Tages.
+- Verlauf (Tag, Woche, Monat, Jahr) zeichnet die App selbst im Hintergrund auf: Kurven 400 Tage, höchstens 20 MB, pausiert unter 100 MB freiem Speicher.
+- Lastmanagement: zeigt, ob die Regeln des Gen24 aktiv sind (interne Schnittstelle, kann sich mit der Firmware ändern).
 - Nur ein Wechselrichter wird gelesen.
 
 Inoffiziell, keine Verbindung zu Fronius oder SONOFF.
