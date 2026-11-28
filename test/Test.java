@@ -20,4 +20,7 @@ public class Test { static int ok=0,nok=0; static void p(String n,Object a,Objec
   t.leistung("a",5000,s+720*5000L+600000);p("luecke",Daten.kwh(t.pvWh),"3,6 kWh");
   t.zaehler("a",10000);t.zaehler("a",12500);p("bezug",Daten.kwh(t.bezug()),"2,5 kWh");t.zaehler("a",Double.NaN);p("bezug2",Daten.kwh(t.bezug()),"2,5 kWh");
   t.leistung("b",0,s+9999999);p("tagwechsel",Daten.kwh(t.pvWh),"0,0 kWh");p("tagwechselbezug",Daten.kwh(t.bezug()),"–");
+  p("n22",Nacht.dunkel(1320,1320,360),true);p("n2159",Nacht.dunkel(1319,1320,360),false);p("n0",Nacht.dunkel(0,1320,360),true);p("n559",Nacht.dunkel(359,1320,360),true);p("n6",Nacht.dunkel(360,1320,360),false);
+  p("tag",Nacht.dunkel(800,780,840),true);p("tag aus",Nacht.dunkel(840,780,840),false);p("gleich",Nacht.dunkel(60,60,60),false);p("text",Nacht.text(365),"06:05");
+  for(long i=0;i<9;i++){int[] v=Nacht.versatz(i*180000);p("versatz",Math.abs(v[0])<=6&&Math.abs(v[1])<=6,true);}
   System.out.println(ok+" ok, "+nok+" Fehler");}}

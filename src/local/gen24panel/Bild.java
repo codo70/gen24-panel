@@ -4,7 +4,7 @@ import android.graphics.*;
 import android.view.View;
 /** Zeichnet alles auf einer Flaeche von 750 x 1334 und passt sie ins Display ein. */
 final class Bild extends View {
-    Daten d; Tag tag; long zeit; String fehler = "", ip = ""; Runnable einstellungen;
+    Daten d; Tag tag; long zeit; String fehler = "", ip = ""; Runnable einstellungen; boolean dunkel; private int dx, dy;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final int BG = 0xFF0F1418, K = 0xFF1A2229, T = 0xFFEEF2F5, G = 0xFF8FA0AD, O = 0xFF2B363F,
         PV = 0xFFF4B731, GR = 0xFF4CC38A, RO = 0xFFEF6B5A, BL = 0xFF5AA9F0;
@@ -13,7 +13,7 @@ final class Bild extends View {
     @Override public boolean onTouchEvent(android.view.MotionEvent e) {
         if (e.getAction() == android.view.MotionEvent.ACTION_UP && einstellungen != null && e.getEventTime() - e.getDownTime() < 400) {
             float m = Math.min(getWidth() / 750f, getHeight() / 1334f);
-            float x = (e.getX() - (getWidth() - 750 * m) / 2) / m, y = (e.getY() - (getHeight() - 1334 * m) / 2) / m;
+            float x = (e.getX() - (getWidth() - 750 * m) / 2) / m - dx, y = (e.getY() - (getHeight() - 1334 * m) / 2) / m - dy;
             if (x >= 450 && x <= 730 && y >= 1200) { einstellungen.run(); }
         }
         return super.onTouchEvent(e);
@@ -47,6 +47,7 @@ final class Bild extends View {
     @Override protected void onDraw(Canvas c) {
         float m = Math.min(getWidth() / 750f, getHeight() / 1334f);
         c.translate((getWidth() - 750 * m) / 2, (getHeight() - 1334 * m) / 2); c.scale(m, m);
+        int[] vs = Nacht.versatz(android.os.SystemClock.elapsedRealtime()); dx = vs[0]; dy = vs[1]; c.translate(dx, dy);
         t(c, "Photovoltaik", 36, 66, 28, G, false, Paint.Align.LEFT, 400);
         t(c, new java.text.SimpleDateFormat("HH:mm", java.util.Locale.GERMANY).format(new java.util.Date()), 714, 66, 28, G, false, Paint.Align.RIGHT, 200);
         long alter = zeit == 0 ? -1 : (android.os.SystemClock.elapsedRealtime() - zeit) / 1000;
@@ -72,5 +73,6 @@ final class Bild extends View {
         t(c, alter < 0 ? "Gen24 " + ip : "Gen24 " + ip + " · vor " + alter + " s", 36, 1270, 22, G, false, Paint.Align.LEFT, 400);
         box(c, 464, 1214, 714, 1310, K);
         t(c, "Einstellungen", 589, 1272, 28, T, false, Paint.Align.CENTER, 220);
+        if (dunkel) c.drawColor(0xD0000000);
     }
 }
