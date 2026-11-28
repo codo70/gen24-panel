@@ -4,11 +4,20 @@ import android.graphics.*;
 import android.view.View;
 /** Zeichnet alles auf einer Flaeche von 750 x 1334 und passt sie ins Display ein. */
 final class Bild extends View {
-    Daten d; Tag tag; long zeit; String fehler = "";
+    Daten d; Tag tag; long zeit; String fehler = "", ip = ""; Runnable einstellungen;
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private static final int BG = 0xFF0F1418, K = 0xFF1A2229, T = 0xFFEEF2F5, G = 0xFF8FA0AD, O = 0xFF2B363F,
         PV = 0xFFF4B731, GR = 0xFF4CC38A, RO = 0xFFEF6B5A, BL = 0xFF5AA9F0;
     Bild(Context c) { super(c); setBackgroundColor(BG); }
+    /** Tippen auf den Knopf unten rechts. */
+    @Override public boolean onTouchEvent(android.view.MotionEvent e) {
+        if (e.getAction() == android.view.MotionEvent.ACTION_UP && einstellungen != null && e.getEventTime() - e.getDownTime() < 400) {
+            float m = Math.min(getWidth() / 750f, getHeight() / 1334f);
+            float x = (e.getX() - (getWidth() - 750 * m) / 2) / m, y = (e.getY() - (getHeight() - 1334 * m) / 2) / m;
+            if (x >= 450 && x <= 730 && y >= 1200) { einstellungen.run(); }
+        }
+        return super.onTouchEvent(e);
+    }
     private void t(Canvas c, String s, float x, float y, float gr, int f, boolean fett, Paint.Align a, float max) {
         p.setStyle(Paint.Style.FILL); p.setColor(f); p.setTextAlign(a); p.setTextSize(gr);
         p.setTypeface(fett ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
@@ -60,6 +69,8 @@ final class Bild extends View {
             kachel(c, 0, "Autarkie jetzt", Double.isNaN(d.autarkie) ? "–" : Math.round(d.autarkie) + " %");
         }
         if (tag != null) { kachel(c, 1, "PV heute", Daten.kwh(tag.pvWh)); kachel(c, 2, "Bezug heute", Daten.kwh(tag.bezug())); }
-        t(c, alter < 0 ? "Lange drücken: Einstellungen" : "Gen24 · aktualisiert vor " + alter + " s", 375, 1290, 22, G, false, Paint.Align.CENTER, 680);
+        t(c, alter < 0 ? "Gen24 " + ip : "Gen24 " + ip + " · vor " + alter + " s", 36, 1270, 22, G, false, Paint.Align.LEFT, 400);
+        box(c, 464, 1214, 714, 1310, K);
+        t(c, "Einstellungen", 589, 1272, 28, T, false, Paint.Align.CENTER, 220);
     }
 }

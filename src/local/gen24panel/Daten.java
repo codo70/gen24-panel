@@ -42,18 +42,21 @@ final class Daten {
         switch (ampel()) {
             case GRUEN: return watt(netz) + " übrig";
             case ROT: return watt(netz) + " vom Netz";
-            case GELB: return akku > 50 ? "Akku versorgt" : "Sonne versorgt";
+            case GELB: return akku < -50 ? "Akku wird geladen" : akku > 50 ? (pv > 50 ? "Sonne + Akku" : "Strom vom Akku") : pv > 50 ? "Strom von der Sonne" : "Kaum Verbrauch";
             default: return "Kein Zählerwert";
         }
     }
     String text() {
         switch (ampel()) {
             case GRUEN: return Math.abs(netz) >= 1500 ? "Guter Moment zum Waschen" : "Kleiner Überschuss";
-            case ROT: return "Große Verbraucher besser später";
-            case GELB: return "Kein Netzbezug";
+            case ROT: return "Waschen besser später";
+            case GELB:
+                if (akku < -50) return akku <= -1500 && soc >= 50 ? "Waschen möglich, " + stand() : stand() + ", lädt mit " + watt(akku);
+                return akku > 50 ? stand() + ", Waschen besser später" : "Kein Netzbezug";
             default: return "Smart Meter prüfen";
         }
     }
+    private String stand() { return Double.isNaN(soc) ? "Akku" : "Akku " + Math.round(soc) + " %"; }
     static String watt(double w) {
         if (Double.isNaN(w)) return "–";
         w = Math.abs(w);

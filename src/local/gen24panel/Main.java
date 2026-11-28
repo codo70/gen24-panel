@@ -19,7 +19,7 @@ public final class Main extends Activity {
         tag.datum = ein.getString("tag", ""); tag.pvWh = ein.getFloat("pv", 0);
         tag.start = Double.longBitsToDouble(ein.getLong("start", Double.doubleToLongBits(Double.NaN)));
         tag.stand = Double.longBitsToDouble(ein.getLong("stand", Double.doubleToLongBits(Double.NaN)));
-        bild = new Bild(this); bild.tag = tag; setContentView(bild);
+        bild = new Bild(this); bild.tag = tag; bild.ip = ip(); bild.einstellungen = this::fragen; setContentView(bild);
         bild.setOnLongClickListener(v -> { fragen(); return true; });
         wach();
         if (ip().isEmpty()) fragen();
@@ -29,19 +29,23 @@ public final class Main extends Activity {
         if (ein.getBoolean("wach", false)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
+    private AlertDialog offen;
     private void fragen() {
+        if (offen != null && offen.isShowing()) return;
         LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(48, 16, 48, 0);
         EditText e = new EditText(this); e.setSingleLine(); e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         e.setHint("z. B. 192.168.0.50"); e.setText(ip());
         CheckBox w = new CheckBox(this); w.setText("Bildschirm immer an"); w.setChecked(ein.getBoolean("wach", false));
         l.addView(e); l.addView(w);
-        new AlertDialog.Builder(this).setTitle("IP-Adresse des Gen24").setView(l).setNegativeButton("Abbrechen", null)
+        offen = new AlertDialog.Builder(this).setTitle("IP-Adresse des Gen24").setView(l).setNegativeButton("Abbrechen", null)
             .setPositiveButton("Speichern", (d, i) -> {
-                String neu = e.getText().toString().trim();
+                String neu = sauber(e.getText().toString());
                 if (!neu.equals(ip())) { tag.pvWh = 0; tag.start = tag.stand = Double.NaN; tag.letzte = 0; bild.d = null; bild.zeit = 0; }
-                ein.edit().putString("ip", neu).putBoolean("wach", w.isChecked()).apply(); sichern(); wach();
+                ein.edit().putString("ip", neu).putBoolean("wach", w.isChecked()).apply(); bild.ip = neu; bild.fehler = ""; sichern(); wach(); bild.invalidate();
             }).show();
     }
+    /** Erlaubt auch eingefuegte Adressen wie http://192.168.0.50/ */
+    static String sauber(String s) { return s.trim().replaceFirst("(?i)^https?://", "").replaceFirst("/.*$", "").trim(); }
     private void sichern() {
         ein.edit().putString("tag", tag.datum).putFloat("pv", (float) tag.pvWh).putLong("start", Double.doubleToLongBits(tag.start)).putLong("stand", Double.doubleToLongBits(tag.stand)).apply();
     }

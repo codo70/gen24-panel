@@ -7,8 +7,13 @@ public class Test { static int ok=0,nok=0; static void p(String n,Object a,Objec
   System.out.println("LIVE "+e.titel()+" | PV "+Daten.watt(e.pv)+" Haus "+Daten.watt(e.last)+" Akku "+Daten.watt(e.akku)+" "+e.soc+"% Autarkie "+e.autarkie+" | Zaehler "+Daten.bezug(new String(Files.readAllBytes(Paths.get(z[1])),"UTF-8"))+" Wh");
   Daten d=m("6420","-2640","-780","-3000",",\"SOC\":64"); p("ueber",d.titel(),"2,64 kW übrig");p("text",d.text(),"Guter Moment zum Waschen");p("haus",Daten.watt(d.last),"780 W");
   p("klein",m("900","-200","-700","0","").text(),"Kleiner Überschuss");
-  p("akku",m("310","0","-920","610","").titel(),"Akku versorgt");p("sonne",m("900","10","-910","0","").titel(),"Sonne versorgt");
-  d=m("null","1807","-1807","null","");p("nacht",d.titel(),"1,81 kW vom Netz");p("pv0",Daten.watt(d.pv),"0 W");p("akkufehlt",Daten.watt(d.akku),"–");
+  d=m("310","0","-920","610",",\"SOC\":47");p("sonneakku",d.titel(),"Sonne + Akku");p("sonneakku t",d.text(),"Akku 47 %, Waschen besser später");
+  p("akku",m("0","0","-920","920","").titel(),"Strom vom Akku");p("akku ohne soc",m("null","0","-920","920","").text(),"Akku, Waschen besser später");
+  d=m("900","10","-910","0","");p("sonne",d.titel(),"Strom von der Sonne");p("sonne t",d.text(),"Kein Netzbezug");
+  d=m("2900","0","-800","-2100",",\"SOC\":47");p("laedt",d.titel(),"Akku wird geladen");p("laedt t",d.text(),"Akku 47 %, lädt mit 2,10 kW");
+  p("wasch 50",m("2900","0","-800","-2100",",\"SOC\":50").text(),"Waschen möglich, Akku 50 %");p("wasch wenig",m("1900","0","-800","-1100",",\"SOC\":80").text(),"Akku 80 %, lädt mit 1,10 kW");
+  p("wasch ohne soc",m("2900","0","-800","-2100","").text(),"Akku, lädt mit 2,10 kW");p("ruhe",m("0","20","-20","0","").titel(),"Kaum Verbrauch");
+  d=m("null","1807","-1807","null","");p("nacht",d.titel(),"1,81 kW vom Netz");p("rottext",d.text(),"Waschen besser später");p("pv0",Daten.watt(d.pv),"0 W");p("akkufehlt",Daten.watt(d.akku),"–");
   p("ohnezaehler",m("500","null","null","0","").titel(),"Kein Zählerwert");p("runden",Daten.watt(999.6),"1,00 kW");
   try{Daten.lies("{\"Head\":{\"Status\":{\"Code\":8}},\"Body\":{\"Data\":{}}}");p("code","durch","fehler");}catch(org.json.JSONException x){ok++;}
   Tag t=new Tag();long s=1000;for(int i=0;i<=720;i++)t.leistung("a",3600,s+i*5000L);p("1h 3600W",Daten.kwh(t.pvWh),"3,6 kWh");
