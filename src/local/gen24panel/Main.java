@@ -36,12 +36,13 @@ public final class Main extends Activity {
         EditText e = new EditText(this); e.setSingleLine(); e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         e.setHint("z. B. 192.168.0.50"); e.setText(ip());
         CheckBox w = new CheckBox(this); w.setText("Bildschirm immer an"); w.setChecked(ein.getBoolean("wach", false));
-        l.addView(e); l.addView(w);
+        CheckBox s = new CheckBox(this); s.setText("Nach Neustart automatisch öffnen"); s.setChecked(ein.getBoolean("auto", false));
+        l.addView(e); l.addView(w); l.addView(s);
         offen = new AlertDialog.Builder(this).setTitle("IP-Adresse des Gen24").setView(l).setNegativeButton("Abbrechen", null)
             .setPositiveButton("Speichern", (d, i) -> {
                 String neu = sauber(e.getText().toString());
                 if (!neu.equals(ip())) { tag.pvWh = 0; tag.start = tag.stand = Double.NaN; tag.letzte = 0; bild.d = null; bild.zeit = 0; }
-                ein.edit().putString("ip", neu).putBoolean("wach", w.isChecked()).apply(); bild.ip = neu; bild.fehler = ""; sichern(); wach(); bild.invalidate();
+                ein.edit().putString("ip", neu).putBoolean("wach", w.isChecked()).putBoolean("auto", s.isChecked()).apply(); bild.ip = neu; bild.fehler = ""; sichern(); wach(); bild.invalidate();
             }).show();
     }
     /** Erlaubt auch eingefuegte Adressen wie http://192.168.0.50/ */
