@@ -11,7 +11,18 @@ public final class Main extends Activity {
     private Bild bild; private Verlauf verlauf; private SharedPreferences ein; private Speicher sp;
     private final Handler h = new Handler(Looper.getMainLooper());
     private long wachBis, beruehrt, geladen; private boolean schluckt, dunkel; private float x0, y0;
-    private AlertDialog offen;
+    private AlertDialog offen; private final Naehe naehe = new Naehe(); private boolean vorn;
+    private final SensorEventListener nah = new SensorEventListener() {
+        public void onSensorChanged(SensorEvent e) { if (naehe.wechsel(e.values[0])) { wachBis = SystemClock.elapsedRealtime() + 30000; nacht(); } }
+        public void onAccuracyChanged(Sensor s, int a) { }
+    };
+    /** Meldet den Naeherungssensor nur an, wenn er gebraucht wird. */
+    private void naeherung() {
+        SensorManager m = getSystemService(SensorManager.class); if (m == null) return;
+        m.unregisterListener(nah); naehe.neu();
+        Sensor s = m.getDefaultSensor(Sensor.TYPE_PROXIMITY);
+        if (vorn && s != null && ein.getBoolean("nacht", false) && ein.getBoolean("naehe", false)) m.registerListener(nah, s, SensorManager.SENSOR_DELAY_NORMAL, h);
+    }
     private final Runnable sekunde = new Runnable() { public void run() { takt(); h.postDelayed(this, 1000); } };
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -111,7 +122,7 @@ public final class Main extends Activity {
         EditText e = new EditText(this); e.setSingleLine(); e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         e.setHint("z. B. 192.168.0.50"); e.setText(ip()); l.addView(e);
         Suche[] lauf = {null}; Button su = new Button(this); su.setText("Wechselrichter suchen"); su.setOnClickListener(v -> suchen(su, e, lauf)); l.addView(su);
-        CheckBox w = haken(l, "Bildschirm immer an", "wach"), s = haken(l, "Nach Neustart automatisch öffnen", "auto"), n = haken(l, "Nachts dunkel (Antippen macht 30 s hell)", "nacht");
+        CheckBox w = haken(l, "Bildschirm immer an", "wach"), s = haken(l, "Nach Neustart automatisch öffnen", "auto"), n = haken(l, "Nachts dunkel (Antippen macht 30 s hell)", "nacht"), na = haken(l, "Nachts auch bei Annäherung 30 s hell", "naehe");
         int[] zt = {ein.getInt("von", 1320), ein.getInt("bis", 360)};
         Button von = new Button(this), bis = new Button(this), weg = new Button(this), last = new Button(this); zeit(von, "Von ", zt, 0); zeit(bis, "Bis ", zt, 1);
         LinearLayout z = new LinearLayout(this); z.addView(von, new LinearLayout.LayoutParams(0, -2, 1)); z.addView(bis, new LinearLayout.LayoutParams(0, -2, 1)); l.addView(z);
@@ -123,9 +134,9 @@ public final class Main extends Activity {
         offen = new AlertDialog.Builder(this).setTitle("Einstellungen (IP des Gen24), Version " + bild.version).setView(rolle).setOnDismissListener(d -> { if (lauf[0] != null) lauf[0].stopp(); }).setNegativeButton("Abbrechen", null)
             .setPositiveButton("Speichern", (d, i) -> {
                 String alt = ip(), neu = sauber(e.getText().toString());
-                ein.edit().putString("ip", neu).putBoolean("wach", w.isChecked()).putBoolean("auto", s.isChecked()).putBoolean("nacht", n.isChecked()).putInt("von", zt[0]).putInt("bis", zt[1]).apply();
+                ein.edit().putString("ip", neu).putBoolean("wach", w.isChecked()).putBoolean("auto", s.isChecked()).putBoolean("nacht", n.isChecked()).putBoolean("naehe", na.isChecked()).putInt("von", zt[0]).putInt("bis", zt[1]).apply();
                 if (!neu.equals(alt)) { Dienst.daten = null; Dienst.lasten = null; ein.edit().putBoolean("last_gefragt", false).apply(); Dienst.fehler = ""; bild.ip = neu; sp.neuerZaehler(); if (!alt.isEmpty()) loeschen("Neue IP. Ist es ein anderer Wechselrichter? Dann den alten Verlauf löschen."); }
-                wach(); Dienst.start(this); takt();
+                wach(); naeherung(); Dienst.start(this); takt();
             }).show();
     }
     /** Zeigt Naeherung und Helligkeit live mit kleinstem und groesstem Wert. Nur zum Pruefen. */
@@ -185,7 +196,7 @@ public final class Main extends Activity {
                 ein.edit().clear().commit(); // zuerst die IP weg, dann nimmt der Dienst nichts mehr an
                 stopService(new android.content.Intent(this, Dienst.class));
                 sp.loeschen(); Dienst.daten = null; Dienst.lasten = null; Dienst.zeit = 0; Dienst.fehler = "";
-                bild.ip = ""; regeln(); wach(); zeige(false); takt(); fragen();
+                bild.ip = ""; regeln(); wach(); naeherung(); zeige(false); takt(); fragen();
             }).show();
     }
     private void loeschen(String t) {
@@ -194,7 +205,7 @@ public final class Main extends Activity {
     @Override protected void onResume() {
         super.onResume();
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
-        Dienst.sichtbar = true; Dienst.start(this); h.removeCallbacks(sekunde); h.post(sekunde);
+        vorn = true; naeherung(); Dienst.sichtbar = true; Dienst.start(this); h.removeCallbacks(sekunde); h.post(sekunde);
     }
-    @Override protected void onPause() { super.onPause(); Dienst.sichtbar = false; h.removeCallbacks(sekunde); sp.sichern(); }
+    @Override protected void onPause() { super.onPause(); vorn = false; naeherung(); Dienst.sichtbar = false; h.removeCallbacks(sekunde); sp.sichern(); }
 }
