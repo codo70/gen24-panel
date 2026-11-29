@@ -17,6 +17,7 @@ public final class Main extends Activity {
         ein = Dienst.ein(this); sp = Dienst.speicher(this);
         bild = new Bild(this); verlauf = new Verlauf(this); verlauf.sp = sp; verlauf.setVisibility(View.GONE);
         FrameLayout f = new FrameLayout(this); f.addView(bild); f.addView(verlauf); setContentView(f);
+        try { bild.version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; } catch (android.content.pm.PackageManager.NameNotFoundException x) { bild.version = "?"; }
         bild.ip = ip(); bild.einstellungen = this::fragen; bild.verlauf = () -> zeige(true); verlauf.zurueck = () -> zeige(false);
         regeln(); bild.last = i -> { Lasten x = Dienst.lasten; if (x != null) Toast.makeText(this, name(i) + (x.ein[i] ? " ist aktiv: " : " ist nicht aktiv: ") + x.text(i), Toast.LENGTH_LONG).show(); };
         bild.setOnLongClickListener(v -> { fragen(); return true; }); verlauf.setClickable(true);
@@ -115,7 +116,7 @@ public final class Main extends Activity {
         weg.setText("Verlauf löschen"); weg.setOnClickListener(v -> loeschen("Alle aufgezeichneten Werte löschen?")); l.addView(weg);
         Button alles = new Button(this); alles.setText("Alles zurücksetzen (neuer Wechselrichter)"); alles.setOnClickListener(v -> zuruecksetzen()); l.addView(alles);
         ScrollView rolle = new ScrollView(this); rolle.addView(l);
-        offen = new AlertDialog.Builder(this).setTitle("Einstellungen (IP des Gen24)").setView(rolle).setNegativeButton("Abbrechen", null)
+        offen = new AlertDialog.Builder(this).setTitle("Einstellungen (IP des Gen24), Version " + bild.version).setView(rolle).setNegativeButton("Abbrechen", null)
             .setPositiveButton("Speichern", (d, i) -> {
                 String alt = ip(), neu = sauber(e.getText().toString());
                 ein.edit().putString("ip", neu).putBoolean("wach", w.isChecked()).putBoolean("auto", s.isChecked()).putBoolean("nacht", n.isChecked()).putInt("von", zt[0]).putInt("bis", zt[1]).apply();

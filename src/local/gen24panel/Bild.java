@@ -3,7 +3,7 @@ import android.content.Context;
 import android.graphics.*;
 /** Live-Anzeige. */
 final class Bild extends Flaeche {
-    Daten d; Summe tag; long zeit; String fehler = "", ip = "", hinweis = ""; Runnable einstellungen, verlauf; Lasten lasten; int[] zeige = {}; String[] namen = {"", "", "", ""}; java.util.function.IntConsumer last;
+    Daten d; Summe tag; long zeit; String fehler = "", ip = "", hinweis = "", version = ""; Runnable einstellungen, verlauf; Lasten lasten; int[] zeige = {}; String[] namen = {"", "", "", ""}; java.util.function.IntConsumer last;
     Bild(Context c) { super(c); }
     @Override void tipp(float x, float y) {
         if (lasten != null && zeige.length > 0 && y >= 936 && y <= 1044 && x >= 36 && x < 714) { int i = zeige.length == 1 ? 0 : (x < 375 ? 0 : 1) + (zeige.length > 2 && y >= 989 ? 2 : 0); if (last != null && i < zeige.length) last.accept(zeige[i]); return; }
@@ -62,7 +62,8 @@ final class Bild extends Flaeche {
         }
         if (tag != null) { kachel(c, 1, "PV heute", Daten.kwh(tag.pv)); kachel(c, 2, "Bezug heute", Daten.kwh(tag.bezug)); }
         String st = !hinweis.isEmpty() ? hinweis : alter < 0 ? "Gen24 " + ip : "Gen24 " + ip + " · vor " + alter + " s";
-        t(c, st, 375, 1202, 19, G, false, Paint.Align.CENTER, 678);
+        t(c, st, 36, 1202, 19, G, false, Paint.Align.LEFT, 540);
+        t(c, "Version " + version, 714, 1202, 19, G, false, Paint.Align.RIGHT, 130);
         knopf(c, 36, 366, "Verlauf"); knopf(c, 384, 714, "Einstellungen");
     }
 }

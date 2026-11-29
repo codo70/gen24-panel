@@ -2,7 +2,7 @@
 
 Kleine Android-App für Wandpanels (gebaut für das SONOFF NSPanel Pro 120). Zeigt PV, Verbrauch, Akku und Netz eines Fronius Gen24 direkt über dessen lokale Solar API, ohne Home Assistant und ohne Cloud. Die App liest nur.
 
-**Stand 0.6:** Läuft auf dem NSPanel Pro 120. Verlauf, Hintergrunddienst und Lastmanagement sind dort noch nicht getestet.
+**Stand 0.7:** Läuft auf dem NSPanel Pro 120. Die Aufzeichnung im Hintergrund über längere Zeit ist dort noch nicht geprüft.
 
 ## Voraussetzungen
 - Solar API am Gen24 eingeschaltet, Smart Meter am Netzanschluss
