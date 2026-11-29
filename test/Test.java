@@ -54,4 +54,7 @@ public class Test { static int ok=0,nok=0; static void p(String n,Object a,Objec
   try{Lasten.lies("{}");p("leer","durch","fehler");}catch(org.json.JSONException x){ok++;}
   try{Lasten.lies("<html>");p("html","durch","fehler");}catch(org.json.JSONException x){ok++;}
   la=Lasten.lies(new String(Files.readAllBytes(Paths.get(z[2])),"UTF-8"));for(int i=0;i<4;i++)System.out.println("LIVE Last "+(i+1)+" "+(la.ein[i]?"aktiv":"nicht aktiv")+": "+la.text(i));
+  p("s1",Suche.nachbarn("10.0.0.68").size(),253);p("s2",Suche.nachbarn("10.0.0.68").contains("10.0.0.68"),false);
+  p("s3",Suche.fronius("{\"BaseURL\":\"/solar_api/v1/\"}"),true);p("s4",Suche.fronius("<html>"),false);p("s5",Suche.fronius("{}"),false);
+  p("s6",Suche.fund("1.2.3.4","").passt,false);p("s7",Suche.fund("1.2.3.4",new String(Files.readAllBytes(Paths.get(z[0])),"UTF-8")).passt,true);
   System.out.println(ok+" ok, "+nok+" Fehler");}}
