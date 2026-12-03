@@ -33,20 +33,23 @@ public final class Dienst extends Service {
         Thread ich = Thread.currentThread(); long zaehler = 0, lastVersuch = 0; Speicher sp = speicher(this); String vorher = "";
         while (leser == ich) {
             String ip = ein(this).getString("ip", "");
-            if (!ip.equals(vorher)) { zaehler = 0; lastVersuch = 0; lasten = null; vorher = ip; }
             if (!ip.isEmpty()) try {
-                Daten d = Daten.lies(hole("http://" + ip + "/solar_api/v1/GetPowerFlowRealtimeData.fcgi"));
-                String weg = "";
-                for (String w : ein(this).getString("weitere", "").split(", ")) if (!w.isEmpty()) try { d.dazu(Daten.lies(hole("http://" + w + "/solar_api/v1/GetPowerFlowRealtimeData.fcgi")).pv); } catch (Exception x) { weg += " " + w; }
+                String fl = "/solar_api/v1/GetPowerFlowRealtimeData.fcgi", weg = "";
+                java.util.List<String> adr = new java.util.ArrayList<>(); java.util.List<Daten> alle = new java.util.ArrayList<>();
+                adr.add(ip); alle.add(Daten.lies(hole("http://" + ip + fl)));
+                for (String w : ein(this).getString("weitere", "").split(", ")) if (!w.isEmpty()) try { alle.add(Daten.lies(hole("http://" + w + fl))); adr.add(w); } catch (Exception x) { weg += " " + w; }
+                int b = Daten.basis(alle); Daten d = alle.get(b); String h = adr.get(b); // Netz, Akku, Zaehler und Lasten vom Geraet mit Zaehler
+                for (int i = 0; i < alle.size(); i++) if (i != b) d.dazu(alle.get(i).pv);
                 teil = weg.isEmpty() ? "" : "Nicht erreichbar:" + weg + " (PV zu niedrig)";
+                if (!h.equals(vorher)) { zaehler = 0; lastVersuch = 0; lasten = null; vorher = h; }
                 double[] z = {Double.NaN, Double.NaN}; long jetzt = SystemClock.elapsedRealtime();
                 if (zaehler == 0 || jetzt - zaehler > 60000) {
                     zaehler = jetzt;
-                    try { z = Daten.zaehler(hole("http://" + ip + "/solar_api/v1/GetMeterRealtimeData.cgi?Scope=System")); } catch (Exception x) { /* naechste Minute wieder */ }
+                    try { z = Daten.zaehler(hole("http://" + h + "/solar_api/v1/GetMeterRealtimeData.cgi?Scope=System")); } catch (Exception x) { /* naechste Minute wieder */ }
                 }
                 if (lastVersuch == 0 || jetzt - lastVersuch > (lasten == null ? 60000 : 9000)) {
                     lastVersuch = jetzt; // interne Schnittstelle: fehlt sie, laeuft der Rest normal weiter
-                    try { Lasten l = Lasten.lies(hole("http://" + ip + "/api/status/emrs")); if (ip.equals(ein(this).getString("ip", ""))) { lasten = l; lastenZeit = SystemClock.elapsedRealtime(); } }
+                    try { Lasten l = Lasten.lies(hole("http://" + h + "/api/status/emrs")); if (ip.equals(ein(this).getString("ip", ""))) { lasten = l; lastenZeit = SystemClock.elapsedRealtime(); } }
                     catch (Exception x) { if (SystemClock.elapsedRealtime() - lastenZeit > 60000) lasten = null; }
                 }
                 if (ip.equals(ein(this).getString("ip", ""))) {

@@ -36,6 +36,9 @@ final class Daten {
         return new double[]{Double.NaN, Double.NaN};
     }
 
+    /** Das erste Geraet mit Zaehler am Netz ist die Basis, egal in welchem Feld es eingetragen ist; sonst das erste. */
+    static int basis(java.util.List<Daten> l) { for (int i = 0; i < l.size(); i++) if (l.get(i) != null && !Double.isNaN(l.get(i).netz)) return i; return 0; }
+
     /** PV weiterer Wechselrichter dazu: Haus und Autarkie neu, Netz und Akku bleiben vom Hauptgeraet. */
     void dazu(double pv2) {
         pv += pv2;

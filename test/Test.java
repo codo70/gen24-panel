@@ -62,4 +62,6 @@ public class Test { static int ok=0,nok=0; static void p(String n,Object a,Objec
   dz=m("1000","-800","0","0","");dz.dazu(500);p("dz ein haus",dz.last,700.0);p("dz ein autarkie",dz.autarkie,100.0);
   dz=m("0","null","0","0","");dz.dazu(800);p("dz ohne zaehler pv",dz.pv,800.0);
   p("liste",Suche.liste("10.0.0.232; http://10.0.0.9/ 10.0.0.75,,10.0.0.232","10.0.0.75"),"10.0.0.232, 10.0.0.9");
+  Daten sy=m("0","null","null","null",""),gz=m("0","1062","-1062","0",",\"SOC\":20");p("basis symo oben",Daten.basis(java.util.Arrays.asList(sy,gz)),1);p("basis gen24 oben",Daten.basis(java.util.Arrays.asList(gz,sy)),0);p("basis ohne zaehler",Daten.basis(java.util.Arrays.asList(sy,sy)),0);
+  gz.dazu(sy.pv);p("nacht haus",gz.last,1062.0);p("nacht netz",gz.netz,1062.0);p("nacht soc",gz.soc,20.0);
   System.out.println(ok+" ok, "+nok+" Fehler");}}
