@@ -70,7 +70,7 @@ public final class Main extends Activity {
     private void takt() {
         long j = SystemClock.elapsedRealtime();
         nacht();
-        bild.d = Dienst.daten; bild.zeit = bild.d == null ? 0 : Dienst.zeit; bild.fehler = Dienst.fehler; bild.tag = sp.heute(); bild.hinweis = sp.pausiert ? "Wenig Speicherplatz: Kurven pausiert" : "";
+        bild.d = Dienst.daten; bild.zeit = bild.d == null ? 0 : Dienst.zeit; bild.fehler = Dienst.fehler; bild.tag = sp.heute(); bild.hinweis = sp.pausiert ? "Wenig Speicherplatz: Kurven pausiert" : Dienst.teil;
         if (verlauf.getVisibility() == View.VISIBLE) {
             if (j - beruehrt > 120000) zeige(false); else if (j - geladen > 60000) { geladen = j; verlauf.laden(); } else verlauf.invalidate();
         }
@@ -109,8 +109,6 @@ public final class Main extends Activity {
         }
         return super.dispatchTouchEvent(e);
     }
-    /** Erlaubt auch eingefuegte Adressen wie http://192.168.0.50/ */
-    static String sauber(String s) { return s.trim().replaceFirst("(?i)^https?://", "").replaceFirst("/.*$", "").trim(); }
     private void zeit(Button b, String vor, int[] w, int i) {
         b.setText(vor + Nacht.text(w[i]));
         b.setOnClickListener(v -> new TimePickerDialog(this, (p, st, mi) -> { w[i] = st * 60 + mi; b.setText(vor + Nacht.text(w[i])); }, w[i] / 60, w[i] % 60, true).show());
@@ -121,7 +119,9 @@ public final class Main extends Activity {
         LinearLayout l = new LinearLayout(this); l.setOrientation(LinearLayout.VERTICAL); l.setPadding(48, 16, 48, 0);
         EditText e = new EditText(this); e.setSingleLine(); e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
         e.setHint("z. B. 192.168.0.50"); e.setText(ip()); l.addView(e);
-        Suche[] lauf = {null}; Button su = new Button(this); su.setText("Wechselrichter suchen"); su.setOnClickListener(v -> suchen(su, e, lauf)); l.addView(su);
+        EditText we = new EditText(this); we.setSingleLine(); we.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        we.setHint("Weitere Wechselrichter (nur PV), z. B. 192.168.0.51"); we.setText(ein.getString("weitere", "")); l.addView(we);
+        Suche[] lauf = {null}; Button su = new Button(this); su.setText("Wechselrichter suchen"); su.setOnClickListener(v -> suchen(su, e, we, lauf)); l.addView(su);
         CheckBox w = haken(l, "Bildschirm immer an", "wach"), s = haken(l, "Nach Neustart automatisch öffnen", "auto"), n = haken(l, "Nachts dunkel (Antippen macht 30 s hell)", "nacht"), na = haken(l, "Nachts auch bei Annäherung 30 s hell", "naehe");
         int[] zt = {ein.getInt("von", 1320), ein.getInt("bis", 360)};
         Button von = new Button(this), bis = new Button(this), weg = new Button(this), last = new Button(this); zeit(von, "Von ", zt, 0); zeit(bis, "Bis ", zt, 1);
@@ -133,8 +133,8 @@ public final class Main extends Activity {
         ScrollView rolle = new ScrollView(this); rolle.addView(l);
         offen = new AlertDialog.Builder(this).setTitle("Einstellungen (IP des Gen24), Version " + bild.version).setView(rolle).setOnDismissListener(d -> { if (lauf[0] != null) lauf[0].stopp(); }).setNegativeButton("Abbrechen", null)
             .setPositiveButton("Speichern", (d, i) -> {
-                String alt = ip(), neu = sauber(e.getText().toString());
-                ein.edit().putString("ip", neu).putBoolean("wach", w.isChecked()).putBoolean("auto", s.isChecked()).putBoolean("nacht", n.isChecked()).putBoolean("naehe", na.isChecked()).putInt("von", zt[0]).putInt("bis", zt[1]).apply();
+                String alt = ip(), neu = Suche.sauber(e.getText().toString());
+                ein.edit().putString("ip", neu).putString("weitere", Suche.liste(we.getText().toString(), neu)).putBoolean("wach", w.isChecked()).putBoolean("auto", s.isChecked()).putBoolean("nacht", n.isChecked()).putBoolean("naehe", na.isChecked()).putInt("von", zt[0]).putInt("bis", zt[1]).apply();
                 if (!neu.equals(alt)) { Dienst.daten = null; Dienst.lasten = null; ein.edit().putBoolean("last_gefragt", false).apply(); Dienst.fehler = ""; bild.ip = neu; sp.neuerZaehler(); if (!alt.isEmpty()) loeschen("Neue IP. Ist es ein anderer Wechselrichter? Dann den alten Verlauf löschen."); }
                 wach(); naeherung(); Dienst.start(this); takt();
             }).show();
@@ -165,8 +165,8 @@ public final class Main extends Activity {
         new AlertDialog.Builder(this).setTitle("Sensoren (Hand davor halten)").setView(r).setPositiveButton("Schließen", null)
             .setOnDismissListener(d -> { for (SensorEventListener e : hoerer) m.unregisterListener(e); }).show();
     }
-    /** Sucht im Netz und laesst einen Fund ins IP-Feld uebernehmen. Gespeichert wird erst mit "Speichern". */
-    private void suchen(Button b, EditText feld, Suche[] lauf) {
+    /** Sucht im Netz und laesst einen Fund ins IP-Feld uebernehmen, Geraete ohne Zaehler ins Feld der weiteren. Gespeichert wird erst mit "Speichern". */
+    private void suchen(Button b, EditText feld, EditText weitere, Suche[] lauf) {
         Suche s = new Suche(); lauf[0] = s; b.setEnabled(false); b.setText("Suche läuft …");
         Runnable stand = new Runnable() { public void run() { wachBis = SystemClock.elapsedRealtime() + 30000; b.setText("Suche läuft … " + s.fertig.get() + " / " + s.gesamt); h.postDelayed(this, 300); } };
         h.postDelayed(stand, 300);
@@ -184,7 +184,11 @@ public final class Main extends Activity {
                 if (funde.isEmpty()) a.setTitle("Nichts gefunden").setMessage(verbunden ? "Im selben Netz antwortet kein Fronius-Gerät. Ist die Solar API am Gen24 eingeschaltet (Kommunikation, Solar API)?" : "Keine Verbindung mit WLAN oder LAN.").setPositiveButton("OK", null).show();
                 else {
                     String[] t = new String[funde.size()]; for (int i = 0; i < t.length; i++) t[i] = funde.get(i).ip + "\n" + funde.get(i).text;
-                    a.setTitle("Gefunden: " + t.length).setItems(t, (d, i) -> feld.setText(funde.get(i).ip)).setNegativeButton("Abbrechen", null).show();
+                    a.setTitle("Gefunden: " + t.length).setItems(t, (d, i) -> {
+                        feld.setText(funde.get(i).ip); StringBuilder w = new StringBuilder(weitere.getText());
+                        for (Suche.Fund f : funde) if (!f.passt && f != funde.get(i)) w.append(", ").append(f.ip); // Geraete ohne Zaehler: nur PV
+                        weitere.setText(Suche.liste(w.toString(), funde.get(i).ip));
+                    }).setNegativeButton("Abbrechen", null).show();
                 }
             });
         }).start();

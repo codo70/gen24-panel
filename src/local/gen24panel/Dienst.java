@@ -7,7 +7,7 @@ import java.net.*;
 import java.time.LocalDateTime;
 /** Liest den Gen24 auch im Hintergrund und zeichnet auf. */
 public final class Dienst extends Service {
-    static volatile Lasten lasten; static volatile long lastenZeit; static volatile Daten daten; static volatile long zeit; static volatile String fehler = ""; static volatile boolean sichtbar;
+    static volatile Lasten lasten; static volatile long lastenZeit; static volatile Daten daten; static volatile long zeit; static volatile String fehler = "", teil = ""; static volatile boolean sichtbar;
     private static Speicher speicher;
     private volatile Thread leser; private PowerManager.WakeLock wach;
     static synchronized Speicher speicher(Context c) { if (speicher == null) speicher = new Speicher(new File(c.getApplicationContext().getFilesDir(), "verlauf")); return speicher; }
@@ -36,6 +36,9 @@ public final class Dienst extends Service {
             if (!ip.equals(vorher)) { zaehler = 0; lastVersuch = 0; lasten = null; vorher = ip; }
             if (!ip.isEmpty()) try {
                 Daten d = Daten.lies(hole("http://" + ip + "/solar_api/v1/GetPowerFlowRealtimeData.fcgi"));
+                String weg = "";
+                for (String w : ein(this).getString("weitere", "").split(", ")) if (!w.isEmpty()) try { d.dazu(Daten.lies(hole("http://" + w + "/solar_api/v1/GetPowerFlowRealtimeData.fcgi")).pv); } catch (Exception x) { weg += " " + w; }
+                teil = weg.isEmpty() ? "" : "Nicht erreichbar:" + weg + " (PV zu niedrig)";
                 double[] z = {Double.NaN, Double.NaN}; long jetzt = SystemClock.elapsedRealtime();
                 if (zaehler == 0 || jetzt - zaehler > 60000) {
                     zaehler = jetzt;

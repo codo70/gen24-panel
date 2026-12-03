@@ -36,6 +36,14 @@ final class Daten {
         return new double[]{Double.NaN, Double.NaN};
     }
 
+    /** PV weiterer Wechselrichter dazu: Haus und Autarkie neu, Netz und Akku bleiben vom Hauptgeraet. */
+    void dazu(double pv2) {
+        pv += pv2;
+        if (Double.isNaN(netz)) return; // ohne Zaehler laesst sich der Hausverbrauch nicht rechnen
+        last = Math.max(0, netz + pv + (Double.isNaN(akku) ? 0 : akku));
+        autarkie = last > 0 ? Math.max(0, Math.min(100, 100 * (1 - Math.max(netz, 0) / last))) : Double.NaN;
+    }
+
     static final int GRUEN = 0, GELB = 1, ROT = 2, GRAU = 3;
     int ampel() { return Double.isNaN(netz) ? GRAU : netz < -50 ? GRUEN : netz > 50 ? ROT : GELB; }
     String titel() {

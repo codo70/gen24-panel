@@ -32,6 +32,13 @@ final class Suche {
         }
         return l;
     }
+    /** Weitere Adressen, getrennt durch Komma, Strichpunkt oder Leerzeichen; ohne Hauptgeraet und doppelte. */
+    static String liste(String s, String haupt) {
+        Set<String> l = new LinkedHashSet<>(); for (String x : s.split("[,;\\s]+")) { x = sauber(x); if (!x.isEmpty() && !x.equals(haupt)) l.add(x); }
+        return String.join(", ", l);
+    }
+    /** Erlaubt auch eingefuegte Adressen wie http://192.168.0.50/ */
+    static String sauber(String s) { return s.trim().replaceFirst("(?i)^https?://", "").replaceFirst("/.*$", "").trim(); }
     static boolean fronius(String json) {
         try { return new JSONObject(json).optString("BaseURL").contains("/solar_api/"); } catch (JSONException x) { return false; }
     }

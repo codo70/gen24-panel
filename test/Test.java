@@ -58,4 +58,8 @@ public class Test { static int ok=0,nok=0; static void p(String n,Object a,Objec
   p("s3",Suche.fronius("{\"BaseURL\":\"/solar_api/v1/\"}"),true);p("s4",Suche.fronius("<html>"),false);p("s5",Suche.fronius("{}"),false);
   p("s6",Suche.fund("1.2.3.4","").passt,false);p("s7",Suche.fund("1.2.3.4",new String(Files.readAllBytes(Paths.get(z[0])),"UTF-8")).passt,true);
   Naehe nh=new Naehe();p("nh1",nh.wechsel(1),false);p("nh2",nh.wechsel(1),false);p("nh3",nh.wechsel(0),true);p("nh4",nh.wechsel(0),false);p("nh5",nh.wechsel(1),true);nh.neu();p("nh6",nh.wechsel(0),false);
+  Daten dz=m("1000","500","0","-200",",\"SOC\":50");dz.dazu(2000);p("dz pv",dz.pv,3000.0);p("dz haus",dz.last,3300.0);p("dz autarkie",Math.round(dz.autarkie),85L);
+  dz=m("1000","-800","0","0","");dz.dazu(500);p("dz ein haus",dz.last,700.0);p("dz ein autarkie",dz.autarkie,100.0);
+  dz=m("0","null","0","0","");dz.dazu(800);p("dz ohne zaehler pv",dz.pv,800.0);
+  p("liste",Suche.liste("10.0.0.232; http://10.0.0.9/ 10.0.0.75,,10.0.0.232","10.0.0.75"),"10.0.0.232, 10.0.0.9");
   System.out.println(ok+" ok, "+nok+" Fehler");}}

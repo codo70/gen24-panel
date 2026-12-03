@@ -3,6 +3,7 @@ import android.content.Context;
 import android.graphics.*;
 import java.time.LocalDate;
 /** Kurven und Balken. */
+// shortcut: Verlauf bleibt hoch (750 x 1334) und ist auf quadratischen Displays klein; eigene Lage, wenn das jemand braucht
 final class Verlauf extends Flaeche {
     Speicher sp; Runnable zurueck;
     final Zeitraum z = new Zeitraum(0, LocalDate.now());
