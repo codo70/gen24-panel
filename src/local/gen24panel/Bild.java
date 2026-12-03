@@ -61,6 +61,6 @@ final class Bild extends Flaeche {
         if (tag != null) { kachel(c, 1, "PV heute", Daten.kwh(tag.pv)); kachel(c, 2, "Bezug heute", Daten.kwh(tag.bezug)); }
         String st = !hinweis.isEmpty() ? hinweis : alter < 0 ? "Gen24 " + ip : "Gen24 " + ip + " · vor " + alter + " s";
         t(c, st + " · Version " + version, 36, 1318, 19, G, false, Paint.Align.LEFT, 380);
-        t(c, "Wischen: Verlauf · lange: Einstellungen", 714, 1318, 19, G, false, Paint.Align.RIGHT, 290);
+        t(c, "Weihnachtsedition für Andrea und Andi 2026", 714, 1318, 19, G, false, Paint.Align.RIGHT, 290);
     }
 }
